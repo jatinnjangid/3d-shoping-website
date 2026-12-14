@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>VELL — Create a Character</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=Syne:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div id="scene">
+        <div id="grade">
+            <div id="bg"></div>
+            <div id="tint"></div>
+        </div>
+        <div id="vignette"></div>
+    </div>
+
+    <div id="stage">
+        <!-- model -->
+        <div id="modelWrap" class="full">
+            <div id="shadow"></div>
+            <div id="modelInner">
+                <div id="breath">
+                    <div id="figs"></div>
+                    <div id="tuneFx"><div id="hairTint"></div><div id="makeupTint"></div><div id="tatFx"></div><div id="accFx"></div></div>
+                    <div id="scan"></div>
+                    <div id="hotspots"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="logo"><span class="w">VELL</span><span class="s">CREATE A VELL</span></div>
+
+        <div id="tabs" class="glass">
+            <div id="tabInd" class="pill-on"></div>
+            <button type="button">DNA</button><button type="button">BODY</button><button type="button"
+                class="on">STYLE</button><button type="button">PERSONALITY</button><button type="button">STORY</button>
+        </div>
+
+        <div id="icons">
+            <button type="button" class="glass rel ibtn" id="bCart" aria-label="Cart"><i data-ic="cart"></i><span class="badge z"
+                    id="nCart">0</span></button>
+            <button type="button" class="glass rel ibtn" id="bHeart" aria-label="Favourites"><i data-ic="heart"></i><span
+                    class="badge z" id="nHeart">0</span></button>
+            <button type="button" class="glass rel ibtn" id="bLib" aria-label="Library"><i data-ic="bag"></i><span class="badge z"
+                    id="nLib">0</span></button>
+            <button type="button" class="glass rel ibtn" id="bMore" aria-label="More"><i data-ic="more"></i></button>
+        </div>
+        <div id="more" class="glass">
+            <button type="button" data-t="Share link copied">Share look</button>
+            <button type="button" data-t="Exported 4K render">Export render</button>
+            <button type="button" data-t="Duplicated as new VELL">Duplicate</button>
+            <button type="button" data-t="Settings saved">Settings</button>
+        </div>
+
+        <div id="profile" class="glass">
+            <div id="avatar"></div>
+            <div id="pinfo">
+                <div id="nameRow">
+                    <span id="name">Han Seo-yeon</span>
+                    <button type="button" class="rbtn" id="pencil" aria-label="Edit name"><i data-ic="pencil"
+                            data-s="18"></i></button>
+                    <button type="button" class="rbtn" id="shuf" aria-label="Shuffle identity"><i data-ic="shuffle"
+                            data-s="18"></i></button>
+                </div>
+                <div id="meta"><span id="age">23</span><i class="dv"></i><span id="city">Seoul, KR</span><i
+                        class="dv"></i><span id="wx" data-tip="Overcast · soft daylight"><i data-ic="cloud"
+                            data-s="20"></i><span id="temp">14°C</span></span></div>
+            </div>
+        </div>
+
+        <div id="side" class="glass">
+            <div id="sideInd" class="pill-on"></div>
+        </div>
+        <button type="button" id="rand" class="glass"><span id="randIc"><i data-ic="rand" data-s="22"></i></span>Randomize
+            VELL</button>
+
+        <div id="panel" class="glass">
+            <!-- outfits -->
+            <div class="view" id="vOutfits">
+                <div class="ohd">
+                    <h3>Outfits <small id="lookCount">8 looks</small></h3>
+                    <div class="colsw" id="colSw"><button type="button" class="on" data-col="women">Women</button><button type="button" data-col="boys">Boys</button></div>
+                </div>
+                <div class="chips" id="chips"></div>
+                <div class="grid" id="grid"></div>
+                <div class="lookbar"><span>Look total<b id="lookTot">₹0</b></span><button type="button" id="addAllBtn">+ Add Full Look</button></div>
+                <div class="acc" id="acc"></div>
+            </div>
+            <!-- tune -->
+            <div class="view hide" id="vTune"></div>
+            <!-- dna -->
+            <div class="view hide" id="vDna">
+                <h3>DNA <small>identity seed</small></h3>
+                <svg id="helix" width="300" height="120" viewBox="0 0 300 120"></svg>
+                <div class="drow"><span>Seed</span><span id="seed">VL-0423-KR</span></div>
+                <div class="drow"><span>Heritage</span><span>Korean</span></div>
+                <div class="drow"><span>Age</span><span id="dAge">23</span></div>
+                <div class="drow"><span>Eye colour</span><span>Dark brown</span></div>
+                <div class="drow"><span>Hair</span><span id="dHair">Black · high bun</span></div>
+                <button type="button" class="btn-o" id="reseed">Re-seed identity</button>
+            </div>
+            <!-- body -->
+            <div class="view hide" id="vBody">
+                <h3>Body <small>changes re-render the model</small></h3>
+                <div id="bodySl"></div>
+                <div class="lbl">Posture</div>
+                <div class="opts" id="posture"></div>
+                <div class="lbl">Framing</div>
+                <div class="opts" id="framing"></div>
+            </div>
+            <!-- personality -->
+            <div class="view hide" id="vPers">
+                <h3>Personality <small>pick up to 3</small></h3>
+                <div class="opts" id="traits"></div>
+                <svg id="radar" width="250" height="210" viewBox="0 0 250 210"></svg>
+                <div id="persSl"></div>
+            </div>
+            <!-- story -->
+            <div class="view hide" id="vStory">
+                <h3>Story <small>auto-written from your choices</small></h3>
+                <div class="story" id="story"></div>
+                <button type="button" class="btn-o" id="rewrite">Rewrite story</button>
+            </div>
+        </div>
+
+        <div id="lib" class="glass">
+            <h3>LIBRARY <small id="libN">0 saved</small></h3>
+            <div id="lrow">
+                <div id="lempty">Save a look to start your library.</div>
+            </div>
+        </div>
+        <div id="cartDrawer" class="glass">
+            <h3>SHOPPING BAG <small id="cartN">0 items</small></h3>
+            <div id="cartList">
+                <div class="cempty">Your bag is empty. Add pieces from any look.</div>
+            </div>
+            <div id="cartFoot"><span>Total <b id="cartTot">₹0</b></span><button type="button" id="checkoutBtn"
+                    disabled>Checkout</button></div>
+        </div>
+
+        <div id="ctrl" class="glass">
+            <button type="button" id="undo" disabled><i data-ic="undo" data-s="20"></i>Undo</button>
+            <button type="button" id="redo" disabled><i data-ic="redo" data-s="20"></i>Redo</button>
+            <button type="button" id="pose"><i data-ic="pose" data-s="20"></i><span id="poseL">Full</span></button>
+            <button type="button" id="reset"><i data-ic="reset" data-s="20"></i>Reset</button>
+        </div>
+
+        <div id="real" class="glass">
+            <div class="rt"><span>Realism</span><b id="realV">75%</b></div>
+            <input type="range" id="realR" min="0" max="100" value="75" aria-label="Realism">
+            <div class="re"><span>Stylized</span><span>Hyper Realistic</span></div>
+        </div>
+
+        <div id="filt" class="glass">
+            <div class="dd" id="dd">
+                <div class="ft">Filter</div>
+                <button type="button" id="ddb"><span id="ddn">Daylight</span><i data-ic="chev" data-s="18"></i></button>
+                <div id="ddl" class="glass"></div>
+            </div>
+            <div id="thumbs"></div>
+            <button type="button" id="nextF" aria-label="Next filters"><i data-ic="chevR" data-s="18"></i></button>
+        </div>
+
+        <div id="save" class="glass"><button type="button" id="saveBtn">SAVE TO LIBRARY</button></div>
+
+        <div id="toast" class="glass"><i data-ic="check" data-s="18"></i><span id="toastT"></span></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
