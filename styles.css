@@ -34,7 +34,9 @@ button {
     color: inherit;
     font: inherit;
     cursor: pointer;
-    padding: 0
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation
 }
 
 button:disabled {
@@ -120,6 +122,13 @@ svg.ic {
     width: 440px;
     height: 663px;
     margin-left: -220px;
+    transform-origin: 50% 100%;
+    transition: transform 1s cubic-bezier(.65, 0, .2, 1)
+}
+
+#modelClip {
+    position: absolute;
+    inset: 0;
     transform-origin: 50% 100%;
     transition: transform 1s cubic-bezier(.65, 0, .2, 1)
 }
@@ -1842,12 +1851,51 @@ input[type=range]::-moz-range-thumb {
     opacity: 1
 }
 
+.card,
+.sc,
+.hs {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation
+}
+
+/* touch devices: show look tags without hover */
+@media (hover: none) {
+    .card .tag {
+        transform: none;
+        font-size: 10px;
+        padding: 4px 5px;
+        background: rgba(20, 20, 24, .62)
+    }
+
+    .card:hover {
+        transform: none
+    }
+
+    .card:hover .im {
+        transform: none
+    }
+
+    .card:active {
+        transform: scale(.97)
+    }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    #breath,
+    .hs::before {
+        animation: none
+    }
+}
+
 /* responsive (tablets & mobile) */
 @media (max-width:960px),
 (max-aspect-ratio:11/10) {
 
     html,
     body {
+        height: auto;
+        min-height: 100dvh;
         overflow-y: auto;
         overflow-x: hidden
     }
@@ -1857,10 +1905,12 @@ input[type=range]::-moz-range-thumb {
         left: 0;
         top: 0;
         width: 100%;
+        max-width: 900px;
         height: auto;
         min-height: 100dvh;
+        margin: 0 auto;
         transform: none !important;
-        padding: 14px 14px 28px;
+        padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
         display: flex;
         flex-wrap: wrap;
         align-items: flex-start;
@@ -1882,12 +1932,13 @@ input[type=range]::-moz-range-thumb {
         top: auto;
         order: 1;
         flex: 1 1 auto;
+        min-width: 0;
         gap: 10px;
         align-self: center
     }
 
     #logo .w {
-        font-size: 30px
+        font-size: clamp(26px, 6vw, 34px)
     }
 
     #logo .s {
@@ -1913,14 +1964,24 @@ input[type=range]::-moz-range-thumb {
         order: 2;
         width: 100%;
         height: 46px;
-        padding: 3px
+        padding: 3px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch
+    }
+
+    #tabs::-webkit-scrollbar {
+        display: none
     }
 
     #tabs button {
+        flex: 1 0 auto;
         height: 38px;
-        font-size: 12px;
+        font-size: 11.5px;
         letter-spacing: .03em;
-        padding: 0 4px
+        padding: 0 10px;
+        white-space: nowrap
     }
 
     #tabInd {
@@ -1934,30 +1995,48 @@ input[type=range]::-moz-range-thumb {
         top: auto;
         order: 3;
         width: 100%;
-        max-width: 340px;
-        height: 460px;
-        margin: 4px auto 0
+        max-width: 360px;
+        height: clamp(390px, 58dvh, 520px);
+        margin: 2px auto 0;
+        overflow: hidden;
+        border-radius: 22px;
+        transform: none !important
     }
 
-    #modelWrap.mid {
-        transform: translateY(210px) scale(1.45)
+    #modelWrap.full #modelClip {
+        transform: none
     }
 
-    #modelWrap.portrait {
-        transform: translateY(560px) scale(2.2)
+    #modelWrap.mid #modelClip {
+        transform: translateY(42%) scale(1.48)
+    }
+
+    #modelWrap.portrait #modelClip {
+        transform: translateY(118%) scale(2.25)
+    }
+
+    #modelWrap:not(.full) #shadow {
+        opacity: 0
+    }
+
+    .hs {
+        width: 30px;
+        height: 30px;
+        margin: -15px 0 0 -15px
     }
 
     #ctrl {
         order: 4;
         width: 100%;
-        height: 48px;
+        height: 50px;
         border-radius: 16px
     }
 
     #ctrl button {
-        height: 40px;
+        height: 42px;
         font-size: 13px;
-        gap: 6px
+        gap: 6px;
+        padding: 0 4px
     }
 
     #profile {
@@ -1974,8 +2053,16 @@ input[type=range]::-moz-range-thumb {
         border-radius: 14px
     }
 
+    #pinfo {
+        flex: 1;
+        min-width: 0
+    }
+
     #name {
-        font-size: 22px
+        font-size: clamp(19px, 5vw, 23px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0
     }
 
     #meta {
@@ -1990,6 +2077,7 @@ input[type=range]::-moz-range-thumb {
         height: auto;
         flex-direction: row;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
         padding: 6px;
         gap: 4px;
         scrollbar-width: none
@@ -2000,7 +2088,7 @@ input[type=range]::-moz-range-thumb {
     }
 
     #side button {
-        height: 40px;
+        height: 42px;
         padding: 0 12px;
         font-size: 13px;
         gap: 8px;
@@ -2026,7 +2114,8 @@ input[type=range]::-moz-range-thumb {
         order: 7;
         width: 100%;
         height: auto;
-        padding: 16px 14px
+        padding: 16px 14px;
+        scroll-margin-top: 14px
     }
 
     .view {
@@ -2039,79 +2128,13 @@ input[type=range]::-moz-range-thumb {
     }
 
     .ohd {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex: none
-}
+        flex-wrap: wrap
+    }
 
-.ohd h3 {
-    gap: 8px;
-    justify-content: flex-start
-}
-
-.colsw {
-    display: flex;
-    padding: 3px;
-    border-radius: 14px;
-    background: var(--glass-2);
-    border: 1px solid var(--line);
-    gap: 2px
-}
-
-.colsw button {
-    padding: 5px 12px;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: .04em;
-    color: var(--ink-2);
-    transition: background .25s, color .25s, box-shadow .25s
-}
-
-.colsw button.on {
-    color: #fff;
-    background: rgba(255, 255, 255, .16);
-    box-shadow: var(--glow)
-}
-
-.lookbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 2px 2px;
-    font-size: 12px;
-    color: var(--ink-2);
-    flex: none
-}
-
-.lookbar b {
-    color: #fff;
-    font-weight: 600;
-    margin-left: 4px
-}
-
-#addAllBtn {
-    padding: 5px 11px;
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: .03em;
-    background: rgba(255, 255, 255, .14);
-    border: 1px solid var(--line-strong);
-    color: #fff;
-    transition: background .2s, color .2s
-}
-
-#addAllBtn:hover {
-    background: #fff;
-    color: #222
-}
-
-.chips {
-        gap: 4px;
+    .chips {
+        gap: 6px;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
         padding-bottom: 4px;
         scrollbar-width: none
     }
@@ -2126,42 +2149,119 @@ input[type=range]::-moz-range-thumb {
     }
 
     .grid {
-        grid-template-rows: repeat(2, minmax(0, 130px));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: 156px;
         flex: none;
+        height: auto;
+        max-height: 420px
+    }
+
+    .lookbar {
+        padding: 10px 2px 4px;
+        font-size: 13px
+    }
+
+    #addAllBtn {
+        padding: 8px 14px;
+        font-size: 12px;
+        border-radius: 11px
+    }
+
+    .itm {
+        padding: 9px 10px;
+        gap: 10px
+    }
+
+    .itm .add {
+        width: 34px;
+        height: 34px
+    }
+
+    .sz {
+        padding: 4px 8px;
+        font-size: 11px
+    }
+
+    .citm .crm {
+        width: 30px;
+        height: 30px;
+        font-size: 16px
+    }
+
+    #helix,
+    #radar {
+        max-width: 100%;
         height: auto
+    }
+
+    input[type=range] {
+        height: 30px
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+        width: 16px;
+        height: 16px;
+        margin-top: -11px
+    }
+
+    input[type=range]::-moz-range-thumb {
+        width: 16px;
+        height: 16px
     }
 
     #real {
         order: 8;
-        width: 100%;
+        width: calc(50% - 6px);
+        min-height: 92px;
         height: auto;
-        padding: 14px 16px
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center
     }
 
     #filt {
         order: 9;
-        width: 100%;
+        width: calc(50% - 6px);
         height: auto;
+        min-height: 92px;
         padding: 14px 16px;
-        flex-wrap: wrap;
-        gap: 12px
+        flex-wrap: nowrap;
+        gap: 10px
+    }
+
+    .dd {
+        flex: none
+    }
+
+    #ddb {
+        width: 128px
     }
 
     #thumbs {
-        flex: 1 1 100%;
-        justify-content: space-between;
-        gap: 6px
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 2px 0;
+        scrollbar-width: none
+    }
+
+    #thumbs::-webkit-scrollbar {
+        display: none
     }
 
     .th {
-        width: 54px;
-        height: 54px
+        width: 52px;
+        height: 52px
     }
 
     #rand {
         order: 10;
-        width: 100%;
-        height: 48px;
+        width: calc(50% - 6px);
+        height: 54px;
         justify-content: center
     }
 
@@ -2172,16 +2272,25 @@ input[type=range]::-moz-range-thumb {
 
     #save {
         order: 11;
-        width: 100%;
-        height: 70px;
-        padding: 10px
+        width: calc(50% - 6px);
+        height: 54px;
+        padding: 7px
+    }
+
+    .nostyle #save {
+        width: 100%
+    }
+
+    #saveBtn {
+        font-size: 14px;
+        border-radius: 12px
     }
 
     #lib {
         position: fixed;
-        left: 14px;
-        right: 14px;
-        bottom: 14px;
+        left: max(14px, env(safe-area-inset-left));
+        right: max(14px, env(safe-area-inset-right));
+        bottom: max(14px, env(safe-area-inset-bottom));
         top: auto;
         width: auto;
         z-index: 45
@@ -2190,26 +2299,127 @@ input[type=range]::-moz-range-thumb {
     #more,
     #cartDrawer {
         position: fixed;
-        top: 68px;
-        right: 14px;
+        top: calc(68px + env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
         left: auto;
-        width: min(320px, calc(100vw - 28px));
+        width: min(340px, calc(100vw - 28px));
+        max-height: calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
         z-index: 50
+    }
+
+    #cartList {
+        max-height: 45dvh
     }
 
     #ddl {
         position: absolute;
         bottom: 46px;
         left: 0;
-        width: 156px
+        width: 156px;
+        z-index: 30
     }
 
     #toast {
         position: fixed;
         left: 50%;
-        top: 16px;
+        top: max(16px, env(safe-area-inset-top));
         width: auto;
         max-width: calc(100vw - 28px)
+    }
+}
+
+/* mobile phones */
+@media (max-width:639px) {
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 152px
+    }
+
+    #real,
+    #filt,
+    #rand,
+    #save {
+        width: 100%
+    }
+
+    #filt {
+        flex-wrap: wrap
+    }
+
+    #ddb {
+        width: 150px
+    }
+
+    #thumbs {
+        order: 3;
+        flex: 1 1 calc(100% - 48px)
+    }
+
+    #nextF {
+        order: 4
+    }
+
+    #rand,
+    #save {
+        height: 52px
+    }
+
+    #cartDrawer,
+    #more {
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        width: auto
+    }
+}
+
+/* compact phones */
+@media (max-width:479px) {
+    #stage {
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        gap: 10px
+    }
+
+    #logo .s {
+        display: none
+    }
+
+    #icons {
+        gap: 6px
+    }
+
+    .ibtn {
+        width: 40px;
+        height: 40px
+    }
+
+    #tabs button {
+        font-size: 11px;
+        padding: 0 8px
+    }
+
+    #modelWrap {
+        height: clamp(340px, 52dvh, 430px)
+    }
+
+    #ctrl button {
+        font-size: 12px;
+        gap: 4px
+    }
+
+    #ctrl button svg {
+        width: 17px;
+        height: 17px
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 168px;
+        gap: 8px
+    }
+
+    .row>button {
+        font-size: 13.5px;
+        padding: 0 12px
     }
 }
 

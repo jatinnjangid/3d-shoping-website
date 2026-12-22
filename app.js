@@ -117,10 +117,12 @@ const stage = $('stage'), root = document.documentElement;
 function fit() { stage.style.setProperty('--s', Math.min(innerWidth / 1600, innerHeight / 900)); }
 addEventListener('resize', fit); fit();
 addEventListener('pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
     const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
     $('bg').style.setProperty('--bx', (-x * 22) + 'px'); $('bg').style.setProperty('--by', (-y * 12) + 'px');
     $('modelInner').style.setProperty('--mx', (x * 10) + 'px');
 });
+const isMobileLayout = () => matchMedia('(max-width:960px), (max-aspect-ratio:11/10)').matches;
 
 /* ---------- toast ---------- */
 let toastT;
@@ -244,7 +246,10 @@ function renderHot() {
         if (!l[k].length) return;
         const d = document.createElement('div'); d.className = 'hs'; d.style.left = HPOS[k][0] + '%'; d.style.top = HPOS[k][1] + '%';
         d.innerHTML = '<i></i><span class="tip">' + l[k].map(p => `<b style="font-weight:600">${p[0]}</b> · ${p[1]} · ${inr(p[2])}`).join('<br>') + '</span>';
-        d.onclick = () => { showView('vOutfits'); openRow(k) }; h.appendChild(d);
+        d.onclick = () => {
+            showView('vOutfits'); openRow(k);
+            if (isMobileLayout()) $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }; h.appendChild(d);
     });
 }
 
@@ -376,7 +381,9 @@ function posInds() {
 }
 function setTab(i) {
     tab = i; tabBtns.forEach((b, j) => b.classList.toggle('on', j === i));
-    stage.classList.toggle('nostyle', i !== 2); posInds();
+    stage.classList.toggle('nostyle', i !== 2);
+    if (isMobileLayout()) tabBtns[i].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    posInds();
     showView(['vDna', 'vBody', styleView, 'vPers', 'vStory'][i]);
 }
 tabBtns.forEach((b, i) => b.onclick = () => setTab(i));
@@ -388,7 +395,11 @@ SIDE.forEach((s, i) => {
     b.onclick = () => sideSel(i); $('side').appendChild(b);
 });
 function sideSel(i) {
-    sideIdx = i; $('side').querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i)); posInds();
+    sideIdx = i;
+    const sBtns = $('side').querySelectorAll('button');
+    sBtns.forEach((b, j) => b.classList.toggle('on', j === i));
+    if (isMobileLayout() && sBtns[i]) sBtns[i].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    posInds();
     const n = SIDE[i][0];
     if (n === 'Outfits') styleView = 'vOutfits';
     else if (n === 'Body') styleView = 'vBody';
@@ -543,6 +554,13 @@ addEventListener('keydown', e => {
     if (t.isContentEditable || t.tagName === 'INPUT' && e.key.startsWith('Arrow') === false && false) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redoF() : undoF(); return }
     if (t.isContentEditable || t.tagName === 'INPUT') return;
+    if (e.key === 'Escape') {
+        lib.classList.remove('open');
+        $('more').classList.remove('open');
+        $('cartDrawer').classList.remove('open');
+        $('dd').classList.remove('open');
+        return;
+    }
     if (e.key === 'ArrowLeft') pickLook((S.look + LOOKS.length - 1) % LOOKS.length);
     if (e.key === 'ArrowRight') pickLook((S.look + 1) % LOOKS.length);
 });
@@ -572,12 +590,16 @@ $('saveBtn').onclick = () => {
     const lrow = $('lrow'); $('lempty').style.display = 'none';
     const slot = document.createElement('div'); slot.className = 'sc ph'; lrow.appendChild(slot);
     lrow.scrollLeft = lrow.scrollWidth;
-    const tx = 504 + 1 + lrow.offsetLeft + slot.offsetLeft - lrow.scrollLeft, ty = 560 + 1 + lrow.offsetTop + slot.offsetTop;
     const mw = $('modelWrap'), fl = document.createElement('div'); fl.className = 'flyer';
+    const mr = mw.getBoundingClientRect(), sr = slot.getBoundingClientRect();
+    fl.style.position = 'fixed';
     fl.style.backgroundImage = `url(${H(LOOKS[shown].file, 1000)})`; fl.style.filter = FILTERS[S.grade].f;
-    fl.style.left = (800 - 110) + 'px'; fl.style.top = '72px'; fl.style.width = '220px'; fl.style.height = '663px';
-    stage.appendChild(fl); void fl.offsetWidth;
-    fl.style.left = tx + 'px'; fl.style.top = ty + 'px'; fl.style.width = '72px'; fl.style.height = '104px'; fl.style.backgroundSize = 'auto 104%';
+    fl.style.left = (mr.left + mr.width * 0.25) + 'px'; fl.style.top = mr.top + 'px';
+    fl.style.width = (mr.width * 0.5) + 'px'; fl.style.height = mr.height + 'px';
+    document.body.appendChild(fl); void fl.offsetWidth;
+    fl.style.left = sr.left + 'px'; fl.style.top = sr.top + 'px';
+    fl.style.width = Math.max(48, sr.width) + 'px'; fl.style.height = Math.max(68, sr.height) + 'px';
+    fl.style.backgroundSize = 'auto 104%';
     const s = { look: shown, grade: S.grade };
     setTimeout(() => {
         fl.remove(); slot.classList.remove('ph'); fillSaved(slot, s); saved.push(s);
