@@ -828,6 +828,12 @@ svg.ic {
     color: #222
 }
 
+#addAllBtn.in {
+    background: #fff;
+    color: #222;
+    border-color: #fff
+}
+
 .chips {
     display: flex;
     justify-content: space-between;
@@ -1651,6 +1657,42 @@ input[type=range]::-moz-range-thumb {
     left: -20%;
     right: -20%;
     background: center top/auto 104% no-repeat
+}
+
+.sc .srm {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(20, 20, 24, .72);
+    border: 1px solid rgba(255, 255, 255, .45);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity .2s, background .2s
+}
+
+.sc:hover .srm,
+.sc:focus-within .srm {
+    opacity: 1
+}
+
+.sc .srm:hover {
+    background: #fff;
+    color: #222
+}
+
+@media (hover: none) {
+    .sc .srm {
+        opacity: 1;
+        width: 22px;
+        height: 22px
+    }
 }
 
 @keyframes pop {

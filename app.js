@@ -142,6 +142,36 @@ const FILTERS = [
 const inr = n => '₹' + (n * 85).toLocaleString('en-IN');
 let fOff = 0;
 const cart = new Map(), favs = new Set(), saved = [];
+const STORE_KEY = 'vell_studio_v1';
+function saveStore() {
+    try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+            cart: [...cart.entries()],
+            favs: [...favs],
+            saved,
+            name: $('name').textContent.trim(),
+            S
+        }));
+    } catch (e) {}
+}
+function loadStore() {
+    try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.cart)) d.cart.forEach(([k, v]) => { if (k && v && typeof v.p === 'number') cart.set(k, v) });
+        if (Array.isArray(d.favs)) d.favs.forEach(i => { if (Number.isInteger(i) && LOOKS[i]) favs.add(i) });
+        if (Array.isArray(d.saved)) d.saved.forEach(x => { if (x && LOOKS[x.look] && FILTERS[x.grade]) saved.push(x) });
+        if (d.name && typeof d.name === 'string') $('name').textContent = d.name;
+        if (d.S && typeof d.S === 'object') {
+            if (LOOKS[d.S.look]) S.look = d.S.look;
+            if (FILTERS[d.S.grade]) S.grade = d.S.grade;
+            if (typeof d.S.real === 'number') S.real = Math.min(100, Math.max(0, d.S.real));
+            if (typeof d.S.height === 'number') S.height = Math.min(185, Math.max(150, d.S.height));
+            if (typeof d.S.build === 'number') S.build = Math.min(100, Math.max(0, d.S.build));
+        }
+    } catch (e) {}
+}
 
 function commit() { hist = hist.slice(0, hi + 1); hist.push({ ...S }); hi = hist.length - 1; ctrl() }
 function ctrl() { $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1 }
@@ -307,37 +337,42 @@ function visibleCards() { return cards.filter((c, i) => LOOKS[i].col === col && 
 let openKey = null;
 const selSize = new Map();
 const CROP = { tops: [420, 380, 520], bottoms: [400, 820, 560], full: [340, 360, 680], shoes: [430, 1580, 500], acc: [460, 140, 440] };
-const SIZES = { tops: ['S', 'M', 'L', 'XL'], bottoms: ['S', 'M', 'L', 'XL'], full: ['S', 'M', 'L', 'XL'], shoes: ['37', '38', '39', '40'], acc: ['One Size'] };
+const SIZES = { tops: ['S', 'M', 'L', 'XL'], bottoms: ['S', 'M', 'L', 'XL'], full: ['S', 'M', 'L', 'XL'], shoes: ['37', '38', '39', '40'], shoesB: ['40', '41', '42', '43'], acc: ['One Size'] };
+const sizesFor = (k, colName) => (k === 'shoes' && colName === 'boys') ? SIZES.shoesB : SIZES[k];
 function prodBg(file, k, size) {
     const [cx, cy, cw] = CROP[k] || CROP.full, sc = size / cw;
     return `background-image:url(${H(file, 360)});background-size:${1360 * sc}px ${2048 * sc}px;background-position:${-cx * sc}px ${-cy * sc}px`;
 }
 function renderAcc() {
     const l = LOOKS[shown], a = $('acc'); a.innerHTML = '';
-    let ltot = 0; KEYS.forEach(k => l[k].forEach(p => { ltot += p[2] }));
+    let ltot = 0, totalPieces = 0, inBag = 0;
+    KEYS.forEach(k => l[k].forEach(p => { ltot += p[2]; totalPieces++; if (cart.has(p[0])) inBag++ }));
     $('lookTot').textContent = inr(ltot);
+    const allBtn = $('addAllBtn');
+    const fullIn = totalPieces > 0 && inBag === totalPieces;
+    allBtn.classList.toggle('in', fullIn);
+    allBtn.textContent = fullIn ? '✓ Full Look in Bag' : '+ Add Full Look';
     KEYS.forEach((k, ki) => {
         const r = document.createElement('div'); r.className = 'row' + (openKey === k ? ' open' : ''); r.dataset.k = k;
-        const szList = SIZES[k];
+        const szList = sizesFor(k, l.col);
         const items = l[k].length ? l[k].map(p => {
             const defSz = szList[k === 'shoes' || k === 'acc' ? 0 : 1] || szList[0];
             const curSz = selSize.get(p[0]) || defSz;
             const szHtml = szList.map(s => `<button type="button" class="sz${s === curSz ? ' on' : ''}" data-n="${p[0]}" data-s="${s}">${s}</button>`).join('');
-            return `<div class="itm"><div class="ith" style="${prodBg(l.file, k, 38)}"></div><div class="imeta"><div class="itop"><span class="n">${p[0]}</span><span class="c">${p[1]}</span></div><div class="szs">${szHtml}</div></div><span class="p">${inr(p[2])}</span><button class="add${cart.has(p[0]) ? ' in' : ''}" data-n="${p[0]}" data-c="${p[1]}" data-p="${p[2]}" data-k="${k}" data-f="${l.file}">${ic(cart.has(p[0]) ? 'check' : 'plus', 14)}</button></div>`;
+            return `<div class="itm"><div class="ith" style="${prodBg(l.file, k, 38)}"></div><div class="imeta"><div class="itop"><span class="n">${p[0]}</span><span class="c">${p[1]}</span></div><div class="szs">${szHtml}</div></div><span class="p">${inr(p[2])}</span><button type="button" class="add${cart.has(p[0]) ? ' in' : ''}" data-n="${p[0]}" data-c="${p[1]}" data-p="${p[2]}" data-k="${k}" data-f="${l.file}" aria-label="${cart.has(p[0]) ? 'Remove from bag' : 'Add to bag'}">${ic(cart.has(p[0]) ? 'check' : 'plus', 14)}</button></div>`;
         }).join('') : '<div class="itm none">Nothing in this look</div>';
-        r.innerHTML = `<button><span>${KT[ki]}${l[k].length ? `<em>· ${l[k].length}</em>` : ''}</span>${ic('chev', 18)}</button><div class="rb"><div>${items}</div></div>`;
+        r.innerHTML = `<button type="button"><span>${KT[ki]}${l[k].length ? `<em>· ${l[k].length}</em>` : ''}</span>${ic('chev', 18)}</button><div class="rb"><div>${items}</div></div>`;
         r.querySelector('button').onclick = () => openRow(openKey === k ? null : k);
         r.querySelectorAll('.sz').forEach(sb => sb.onclick = e => {
             e.stopPropagation(); const n = sb.dataset.n, s = sb.dataset.s;
             selSize.set(n, s);
             sb.parentElement.querySelectorAll('.sz').forEach(x => x.classList.toggle('on', x === sb));
-            if (cart.has(n)) { cart.get(n).sz = s; renderCart() }
+            if (cart.has(n)) { cart.get(n).sz = s; renderCart(); saveStore() }
         });
         r.querySelectorAll('.add').forEach(b => b.onclick = e => {
-            e.stopPropagation(); const n = b.dataset.n, sz = selSize.get(n) || (SIZES[b.dataset.k][b.dataset.k === 'shoes' || b.dataset.k === 'acc' ? 0 : 1] || SIZES[b.dataset.k][0]);
+            e.stopPropagation(); const n = b.dataset.n, sl = sizesFor(b.dataset.k, l.col), sz = selSize.get(n) || (sl[b.dataset.k === 'shoes' || b.dataset.k === 'acc' ? 0 : 1] || sl[0]);
             if (cart.has(n)) { cart.delete(n); toast('Removed from bag') } else { cart.set(n, { n, c: b.dataset.c, p: +b.dataset.p, sz, k: b.dataset.k, f: b.dataset.f }); toast(`Added ${n} (${sz})`) }
-            b.classList.toggle('in', cart.has(n)); b.innerHTML = ic(cart.has(n) ? 'check' : 'plus', 14);
-            setBadge($('nCart'), cart.size); renderCart();
+            setBadge($('nCart'), cart.size); renderCart(); renderAcc(); saveStore();
         });
         a.appendChild(r);
     });
@@ -350,7 +385,11 @@ function renderFavs() {
     cards.forEach((c, i) => c.classList.toggle('fav', favs.has(i)));
     $('bHeart').classList.toggle('on', favs.has(shown));
 }
-function toggleFav(i) { favs.has(i) ? favs.delete(i) : favs.add(i); renderFavs(); setBadge($('nHeart'), favs.size) }
+function toggleFav(i) {
+    if (favs.has(i)) { favs.delete(i); toast('Removed from favourites') }
+    else { favs.add(i); toast('Saved to favourites') }
+    renderFavs(); setBadge($('nHeart'), favs.size); saveStore();
+}
 $('bHeart').onclick = () => toggleFav(shown);
 function renderCart() {
     const list = $('cartList'), tot = [...cart.values()].reduce((s, x) => s + x.p, 0);
@@ -358,16 +397,20 @@ function renderCart() {
     $('cartTot').textContent = inr(tot);
     $('checkoutBtn').disabled = cart.size === 0;
     if (!cart.size) { list.innerHTML = '<div class="cempty">Your bag is empty. Add pieces from any look.</div>'; return }
-    list.innerHTML = [...cart.values()].map(x => `<div class="citm"><div class="cth" style="${prodBg(x.f, x.k, 34)}"></div><div class="cn"><b>${x.n}</b><span>${x.c}${x.sz ? ' · ' + x.sz : ''}</span></div><span class="cp">${inr(x.p)}</span><button class="crm" data-n="${x.n}" aria-label="Remove">×</button></div>`).join('');
+    list.innerHTML = [...cart.values()].map(x => `<div class="citm"><div class="cth" style="${prodBg(x.f, x.k, 34)};cursor:pointer" data-f="${x.f}" title="View look"></div><div class="cn"><b>${x.n}</b><span>${x.c}${x.sz ? ' · ' + x.sz : ''}</span></div><span class="cp">${inr(x.p)}</span><button type="button" class="crm" data-n="${x.n}" aria-label="Remove">×</button></div>`).join('');
+    list.querySelectorAll('.cth').forEach(th => th.onclick = () => {
+        const li = LOOKS.findIndex(l => l.file === th.dataset.f);
+        if (li >= 0) { pickLook(li); $('cartDrawer').classList.remove('open') }
+    });
     list.querySelectorAll('.crm').forEach(b => b.onclick = e => {
         e.stopPropagation(); cart.delete(b.dataset.n);
-        setBadge($('nCart'), cart.size); renderCart(); renderAcc();
+        setBadge($('nCart'), cart.size); renderCart(); renderAcc(); saveStore();
     });
 }
-$('bCart').onclick = e => { e.stopPropagation(); $('more').classList.remove('open'); $('cartDrawer').classList.toggle('open') };
+$('bCart').onclick = e => { e.stopPropagation(); $('more').classList.remove('open'); lib.classList.remove('open'); $('cartDrawer').classList.toggle('open') };
 $('checkoutBtn').onclick = () => {
     const tot = [...cart.values()].reduce((s, x) => s + x.p, 0);
-    cart.clear(); setBadge($('nCart'), 0); renderCart(); renderAcc();
+    cart.clear(); setBadge($('nCart'), 0); renderCart(); renderAcc(); saveStore();
     $('cartDrawer').classList.remove('open'); toast('Order placed · ' + inr(tot));
 };
 
@@ -523,17 +566,36 @@ function shuffleId() {
 $('shuf').onclick = shuffleId;
 $('reseed').onclick = () => { shuffleId(); rescan() };
 const nm = $('name');
-function endEdit() { nm.contentEditable = 'false'; nm.classList.remove('edit'); getSelection().removeAllRanges(); toast('Name updated') }
+let prevName = nm.textContent;
+function endEdit() {
+    if (!nm.isContentEditable) return;
+    nm.contentEditable = 'false'; nm.classList.remove('edit');
+    const v = nm.textContent.trim().slice(0, 28);
+    if (!v) { nm.textContent = prevName } else { nm.textContent = v; if (v !== prevName) toast('Name updated'); prevName = v; saveStore() }
+    getSelection().removeAllRanges();
+}
 $('pencil').onclick = () => {
     if (nm.isContentEditable) { endEdit(); return }
+    prevName = nm.textContent.trim() || prevName;
     nm.contentEditable = 'true'; nm.classList.add('edit'); nm.focus();
     const r = document.createRange(); r.selectNodeContents(nm); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
 };
-nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); endEdit() } });
+nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); endEdit() } if (e.key === 'Escape') { nm.textContent = prevName; endEdit() } });
+nm.addEventListener('blur', endEdit);
 
 /* ---------- more menu ---------- */
-$('bMore').onclick = e => { e.stopPropagation(); $('more').classList.toggle('open') };
-$('more').querySelectorAll('button').forEach(b => b.onclick = () => { $('more').classList.remove('open'); toast(b.dataset.t) });
+$('bMore').onclick = e => { e.stopPropagation(); $('cartDrawer').classList.remove('open'); lib.classList.remove('open'); $('more').classList.toggle('open') };
+$('more').querySelectorAll('button').forEach(b => b.onclick = () => {
+    $('more').classList.remove('open');
+    if (b.dataset.t === 'Share link copied') {
+        const url = location.href.split('#')[0] + `#look=${S.look}&grade=${S.grade}`;
+        history.replaceState(null, '', `#look=${S.look}&grade=${S.grade}`);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(() => {});
+        }
+    }
+    toast(b.dataset.t);
+});
 
 /* ---------- body view ---------- */
 opts($('posture'), ['Relaxed', 'Confident', 'Editorial'], 0, () => rescan());
@@ -573,16 +635,35 @@ $('nextF').onclick = () => { fOff = (fOff + 1) % FILTERS.length; renderThumbs();
 /* ---------- library ---------- */
 const lib = $('lib');
 function openLib() { lib.classList.add('open') }
-$('bLib').onclick = e => { e.stopPropagation(); lib.classList.toggle('open') };
+$('bLib').onclick = e => { e.stopPropagation(); $('cartDrawer').classList.remove('open'); $('more').classList.remove('open'); lib.classList.toggle('open') };
 document.addEventListener('click', e => {
     if (!lib.contains(e.target) && !$('bLib').contains(e.target) && !$('save').contains(e.target)) lib.classList.remove('open');
     if (!$('more').contains(e.target)) $('more').classList.remove('open');
     if (!$('cartDrawer').contains(e.target) && !$('bCart').contains(e.target)) $('cartDrawer').classList.remove('open');
     if (!$('dd').contains(e.target)) $('dd').classList.remove('open');
 });
-function fillSaved(el, s) {
-    el.innerHTML = `<div class="im" style="background-image:url(${H(LOOKS[s.look].file, 360)});filter:${FILTERS[s.grade].f}"></div>`;
-    el.onclick = () => pickLook(s.look);
+function renderLibrary() {
+    const lrow = $('lrow');
+    lrow.querySelectorAll('.sc').forEach(n => n.remove());
+    $('lempty').style.display = saved.length ? 'none' : '';
+    saved.forEach((s, idx) => {
+        const el = document.createElement('div'); el.className = 'sc';
+        fillSaved(el, s, idx); lrow.appendChild(el);
+    });
+    setBadge($('nLib'), saved.length); $('libN').textContent = saved.length + ' saved';
+}
+function fillSaved(el, s, idx) {
+    el.innerHTML = `<div class="im" style="background-image:url(${H(LOOKS[s.look].file, 360)});filter:${FILTERS[s.grade].f}"></div><button type="button" class="srm" aria-label="Remove saved look">×</button>`;
+    el.onclick = () => {
+        S.grade = s.grade; applyGrade();
+        pickLook(s.look);
+    };
+    const rm = el.querySelector('.srm');
+    rm.onclick = e => {
+        e.stopPropagation();
+        const pos = saved.indexOf(s);
+        if (pos >= 0) { saved.splice(pos, 1); saveStore(); renderLibrary(); toast('Removed from library') }
+    };
 }
 $('saveBtn').onclick = () => {
     const sb = $('saveBtn'); sb.classList.remove('sh'); void sb.offsetWidth; sb.classList.add('sh');
@@ -602,8 +683,8 @@ $('saveBtn').onclick = () => {
     fl.style.backgroundSize = 'auto 104%';
     const s = { look: shown, grade: S.grade };
     setTimeout(() => {
-        fl.remove(); slot.classList.remove('ph'); fillSaved(slot, s); saved.push(s);
-        setBadge($('nLib'), saved.length); $('libN').textContent = saved.length + ' saved'; toast('Saved to library');
+        fl.remove(); slot.classList.remove('ph'); saved.push(s); fillSaved(slot, s);
+        setBadge($('nLib'), saved.length); $('libN').textContent = saved.length + ' saved'; saveStore(); toast('Saved to library');
     }, 860);
 };
 
@@ -695,18 +776,28 @@ $('addAllBtn').onclick = () => {
     const l = LOOKS[shown]; let added = 0;
     KEYS.forEach(k => l[k].forEach(p => {
         if (!cart.has(p[0])) {
-            const szList = SIZES[k], defSz = szList[k === 'shoes' || k === 'acc' ? 0 : 1] || szList[0];
+            const szList = sizesFor(k, l.col), defSz = szList[k === 'shoes' || k === 'acc' ? 0 : 1] || szList[0];
             cart.set(p[0], { n: p[0], c: p[1], p: p[2], sz: selSize.get(p[0]) || defSz, k, f: l.file });
             added++;
         }
     }));
-    setBadge($('nCart'), cart.size); renderCart(); renderAcc();
+    setBadge($('nCart'), cart.size); renderCart(); renderAcc(); saveStore();
     toast(added ? `Added ${added} pieces to bag` : 'Full look already in bag');
 };
 /* ---------- init ---------- */
+loadStore();
+const hashP = new URLSearchParams(location.hash.slice(1));
+if (hashP.has('look') && LOOKS[+hashP.get('look')]) S.look = +hashP.get('look');
+if (hashP.has('grade') && FILTERS[+hashP.get('grade')]) S.grade = +hashP.get('grade');
+col = LOOKS[S.look].col;
+document.querySelectorAll('#colSw button').forEach(b => b.classList.toggle('on', b.dataset.col === col));
+syncSliders();
 applyGrade(); applyReal(); applyBody();
 filterCards();
-showLook(0, false);
+showLook(S.look, false);
+renderFavs(); setBadge($('nHeart'), favs.size);
+setBadge($('nCart'), cart.size); renderCart();
+renderLibrary();
 ctrl();
 posInds();
 addEventListener('resize', posInds);
